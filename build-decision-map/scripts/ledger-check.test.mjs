@@ -183,6 +183,14 @@ test('軽いずれでは関門を止めず、一覧に残す。裁定で軽く�
   const b = save('逆引き1', row('D1', '不正確')); assert.equal(review(a, b).code, 1); // 1人でも重いと言えば止まる
   const c = review(a, b, save('裁定', row('D1', '軽いずれ'))); assert.equal(c.code, 1); assert.match(c.out, /裁定で「軽いずれ」にはできない/);
   assert.match(review(save('突き合わせ1', row('D1', '軽いずれ', 'src/a/fare.js:2'))).out, /証拠が足りない「正しい」: 1件 D1/);
+test('分けて「変更済み」にした決定の、前の判定では止まらない。行を消したら止まる', t => {
+  const { d, write, row, save, review } = book(t); write([['高', '仮', 'a'], ['', '仮', 'b']]); const a = save('突き合わせ1', row('D1', '不正確'), row('D2', '正しい'));
+  write([['高', '変更済み（D3へ）', 'a'], ['', '仮', 'b']]); assert.equal(review(a).code, 0);
+  const L = join(d, '要件台帳.md'); writeFileSync(L, readFileSync(L, 'utf8').replace(/^\| D1 .*\n/m, '')); const r = review(a); assert.equal(r.code, 1); assert.match(r.out, /D1 は台帳にない/);
+});
+test('業務の名前を書き忘れると、記録しない', t => {
+  const d = project(t), r = run('plan', d, 'src/a/fare.js:1-2', 'src/b/bill.js'); assert.equal(r.code, 1); assert.match(r.out, /最初に業務の名前/); assert.doesNotMatch(run('check', d).out, /業務「/);
+});
 });
 test('3回直しても通らない決定は、分けるように知らせる。通れば知らせない', t => {
   const { write, row, save, review } = book(t), fs = [];

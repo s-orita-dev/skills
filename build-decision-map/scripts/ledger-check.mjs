@@ -97,13 +97,14 @@ const VERDICTS = ['正しい', '軽いずれ', '不正確', '間違い', '言い
 // 1件に詰め込むと、直すたびに指摘される所が増えて終わらない。例の文は数えない。操作のまとめは項目が並ぶので長めに見る
 const crammed = t => { const s = t.replace(/（[^）]*）/g, '').split('。').filter(x => x.trim() && !/^\s*例[:：]/.test(x)); return hubOf(t) ? t.length > 400 : t.length > 200 || s.length > 3; };
 function gate(ledger, paths, files, lines) {
-  const live = table(ledger).filter(d => !d.old), by = new Map(live.map(d => [d.id, { ...d, seen: [], past: false, final: '', fails: new Set() }])), cs = citations(ledger, files), out = { by, people: [], bad: [], shallow: [], stale: 0, raise: [] };
+  const every = table(ledger), live = every.filter(d => !d.old), old = new Set(every.filter(d => d.old).map(d => d.id)), by = new Map(live.map(d => [d.id, { ...d, seen: [], past: false, final: '', fails: new Set() }])), cs = citations(ledger, files), out = { by, people: [], bad: [], shallow: [], stale: 0, raise: [] };
   for (const path of paths) {
     if (!existsSync(path)) { out.bad.push(`${path} がない`); continue; }
     const who = basename(path).replace(/\.tsv$/, '').replace(/^.*確かめ_/, ''), judge = who.includes('裁定'), count = Object.fromEntries(VERDICTS.map(v => [v, 0])), done = new Set();
     for (const l of readFileSync(path, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => /^D\d+\t/.test(l))) {
       const [id, seal, verdict, places = '', note = ''] = l.split('\t').map(x => x.trim()), d = by.get(id);
-      if (!d) { out.bad.push(`${who}: ${id} は台帳にない`); continue; }
+      if (old.has(id)) continue; // 分けて「変更済み」にした決定の、前の判定
+      if (!d) { out.bad.push(`${who}: ${id} は台帳にない（決定をやめるときは、行を消さず「変更済み」にする）`); continue; }
       if (!(verdict in count)) { out.bad.push(`${who}: ${id} の判定「${verdict}」が読めない`); continue; }
       if (done.has(id)) { out.bad.push(`${who}: ${id} が2回ある`); continue; }
       done.add(id); count[verdict]++;
@@ -195,6 +196,7 @@ const joinNote = (old, note) => old && old.state !== '対象外' ? [...new Set([
 if (['part', 'mark', 'skip', 'plan'].includes(cmd)) {
   const [note, ...names] = rest, bad = [], word = { mark: '読んだ', skip: '対象外', plan: '予定', part: '一部' }[cmd]; let n = 0;
   if (!note || !names.length) { console.error('業務か理由と、ファイルを指定してください'); process.exit(1); }
+  if (files.includes(note.replaceAll('\\', '/').replace(/:\d+-\d+$/, ''))) { console.error(`最初に業務の名前を書いてください。「${note}」はファイルです`); process.exit(1); }
   for (const raw of names) {
     const name = raw.replaceAll('\\', '/').replace(/^\.\//, ''), m = ['part', 'plan'].includes(cmd) && name.match(/^(.+):(\d+)-(\d+)$/), f = m ? m[1] : name;
     // 末尾が / ならフォルダごと。読んだ印はファイル単位だけにして、まとめて「読んだ」にさせない
