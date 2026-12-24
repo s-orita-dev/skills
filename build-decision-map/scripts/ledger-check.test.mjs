@@ -191,11 +191,23 @@ test('分けて「変更済み」にした決定の、前の判定では止ま�
 test('業務の名前を書き忘れると、記録しない', t => {
   const d = project(t), r = run('plan', d, 'src/a/fare.js:1-2', 'src/b/bill.js'); assert.equal(r.code, 1); assert.match(r.out, /最初に業務の名前/); assert.doesNotMatch(run('check', d).out, /業務「/);
 });
-test('3回直しても通らない決定は、分けるように知らせる。通れば知らせない', t => {
-  const { write, row, save, review } = book(t), fs = [];
-  for (const i of [1, 2, 3]) { write([['高', '仮', 'a' + i]]); fs.push(save('突き合わせ' + i, row('D1', '不正確'))); if (i === 2) assert.doesNotMatch(review(...fs).out, /3回直しても/); }
-  assert.match(review(...fs).out, /3回直しても通らない[^\n]*: 1件 D1/); write([['高', '仮', 'a4']]); assert.match(review(...fs).out, /3回直しても通らない/); // 書き直しただけでは消えない
-  const r = review(...fs, save('突き合わせ4', row('D1', '正しい')), save('逆引き4', row('D1', '正しい'))); assert.equal(r.code, 0); assert.doesNotMatch(r.out, /3回直しても/);
+test('直した重要な決定にまた重い指摘が出たら、要確認にするよう知らせる。そうすれば通る', t => {
+  const { write, row, save, review } = book(t); write([['高', '仮', 'a'], ['', '仮', 'b']]);
+  const first = [save('突き合わせ1', row('D1', '不正確'), row('D2', '不正確')), save('裁定', row('D1', '不正確'), row('D2', '不正確'))]; assert.doesNotMatch(review(...first).out, /見直しても通らない/);
+  write([['高', '仮', 'a2'], ['', '仮', 'b2']]); assert.doesNotMatch(review(...first).out, /見直しても通らない/); // 直しただけで、まだ見直していない
+  const all = [...first, save('突き合わせ2', row('D1', '不正確'), row('D2', '不正確')), save('裁定2', row('D1', '不正確'), row('D2', '不正確'))];
+  const r = review(...all); assert.equal(r.code, 1); assert.match(r.out, /見直しても通らない[^\n]*要確認[^\n]*: 1件 D1$/m); // 重要度が空欄のものは要確認にしない
+  write([['高', '仮（要確認）', 'a2'], ['', '仮', 'b3']]); const ok = review(...all); assert.equal(ok.code, 0, ok.out); assert.doesNotMatch(ok.out, /見直しても通らない/);
+});
+test('直した重要な決定を、別の2人が見直して正しければ通る', t => {
+  const { write, row, save, review } = book(t); write([['高', '仮', 'a']]); const first = [save('突き合わせ1', row('D1', '不正確')), save('裁定', row('D1', '不正確'))];
+  write([['高', '仮', 'a2']]); const r = review(...first, save('突き合わせ2', row('D1', '正しい')), save('逆引き2', row('D1', '正しい'))); assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /見直しても通らない/);
+});
+test('裁定で重いと決まった指摘だけを、見直しても通らない回数に数える', t => {
+  const { write, row, save, review } = book(t); write([['高', '仮', 'a']]); const first = [save('突き合わせ1', row('D1', '不正確')), save('裁定', row('D1', '不正確'))];
+  write([['高', '仮', 'a2']]); const second = [...first, save('突き合わせ2', row('D1', '不正確')), save('逆引き2', row('D1', '正しい'))];
+  assert.doesNotMatch(review(...second).out, /見直しても通らない/); // 裁定がまだ
+  const r = review(...second, save('裁定2', row('D1', '正しい'))); assert.equal(r.code, 0, r.out); assert.doesNotMatch(r.out, /見直しても通らない/); // 指摘のほうが外れていた
 });
 test('1件に詰め込みすぎた決定があると失敗する。例の文と、人が確定した文は数えない', t => {
   const { d, write } = book(t), at = (text, state = '仮') => { write([['高', state, text]]); return run('check', d); };

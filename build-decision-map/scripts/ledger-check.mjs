@@ -110,7 +110,7 @@ function gate(ledger, paths, files, lines) {
       done.add(id); count[verdict]++;
       if (!d.heavy && /重要度は高/.test(note)) out.raise.push(`${id}（${who}）`);
       if (judge && verdict === '軽いずれ') { out.bad.push(`${who}: ${id} を裁定で「軽いずれ」にはできない。重さは、見た担当が決める`); continue; }
-      if (!judge && !fine(verdict)) d.fails.add(seal);
+      if (judge && !fine(verdict)) d.fails.add(seal);
       if (seal !== d.stamp) { out.stale++; if (judge) d.past = true; continue; } // 見た後に文が変わった
       if (judge) { d.final = verdict; continue; }
       d.seen.push({ who, verdict });
@@ -129,7 +129,7 @@ function gate(ledger, paths, files, lines) {
   out.todo = ids(d => ng(d) && d.final && d.final !== '正しい' && !d.unsure);
   out.unsure = ids(d => d.unsure);
   out.minor = ids(d => !ng(d) && d.seen.some(x => x.verdict === '軽いずれ'));
-  out.churn = ids(d => d.fails.size >= 3 && !d.unsure && (ng(d) || d.seen.length < (d.heavy ? 2 : 1)));
+  out.churn = ids(d => d.heavy && d.fails.size >= 2 && !d.unsure && (ng(d) || d.seen.length < 2));
   out.stop = new Set([...out.lack, ...out.none, ...out.wait, ...out.todo, ...out.shallow.map(x => x.id)]);
   return out;
 }
@@ -342,7 +342,7 @@ if (cmd === 'survey') {
   const light = all.filter(d => !d.heavy && d.seen.length), off = light.filter(d => d.seen.some((x, k) => bad(d, k)) && real(d)); if (light.length) console.log(`ほかの ${light.length}件のうち、直しが要るもの: ${off.length}件（${Math.round(off.length / light.length * 100)}%）`);
   for (const who of new Set(all.flatMap(d => d.seen.map(x => x.who)))) { const mine = all.filter(d => d.final && real(d) && d.seen.some(x => x.who === who)), got = mine.filter(d => d.seen.some(x => x.who === who && !fine(x.verdict))); if (mine.length) console.log(`${who} は、本当に直しが要る ${mine.length}件のうち ${got.length}件を見つけた`); }
   console.log(`軽いずれ（関門は止めない。文は直さず「未確認」に書く）: ${list(g.minor)}`);
-  if (g.churn.length) console.log(`3回直しても通らない（書き足さず、分けて新しい番号にする。分けても通らなければ「要確認」にする）: ${list(g.churn)}`);
+  if (g.churn.length) console.log(`見直しても通らない（文を直さず、「要確認」にする）: ${list(g.churn)}`);
   if (g.bad.length) console.log(`読めなかった所: ${g.bad.join('、')}`);
   const ok = !g.stop.size && !g.bad.length && !g.raise.length; console.log(ok ? '関門: 通過（重要度が高い決定は2人、ほかは1人が確かめた）' : '関門: まだ通っていない'); if (!ok) process.exitCode = 1;
 } else if (cmd === 'update') {
