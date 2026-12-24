@@ -9,25 +9,27 @@
 @media(prefers-color-scheme:dark){:root{--bg:#171c22;--ink:#e8edf2;--sub:#a3afbc;--line:#38424e;--soft:#202730;--on:#8fdcd0;--onbg:#173b38;--err:#ff9d94}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif}
-main{max-width:1080px;margin:auto;padding:16px 20px 32px}
+main{max-width:1360px;margin:auto;padding:16px 20px 32px}
 h1{font-size:20px;line-height:1.4;margin:0}
 h2{font-size:15px;margin:0 0 2px}
 p,ul,fieldset{margin:0}
-fieldset{border:0;border-top:1px solid var(--line);padding:9px 0 10px;min-width:0}
+fieldset{border:0;padding:0 0 8px;min-width:0}
 fieldset:disabled{opacity:.45}
-legend{float:left;width:100%;padding:0;font-weight:700}
-.who,.why,.effect,.note{color:var(--sub);font-size:13px;font-weight:400}
-.who{margin-left:8px}
-.option{display:flex;gap:8px;align-items:baseline;padding:2px 6px;border-radius:4px;cursor:pointer}
-.option:first-of-type{clear:both}
+legend{width:100%;padding:3px 10px;margin-bottom:2px;background:var(--soft);border-radius:4px;font-size:16px;font-weight:700}
+.who,.note{color:var(--sub);font-size:13px;font-weight:400}
+.who{margin-left:10px}
+.option{display:grid;grid-template-columns:15px minmax(0,2fr) minmax(0,3fr);gap:0 10px;align-items:baseline;padding:2px 10px;border-radius:4px;cursor:pointer}
 .option:hover{background:var(--soft)}
 .option:has(:checked){background:var(--onbg)}
-.option input{accent-color:var(--on);margin:0;flex:none;width:15px;height:15px;transform:translateY(2px)}
-.option b{font-weight:400}
-.option:has(:checked) b{font-weight:700}
+.option:has(:checked) .label{font-weight:700}
+.option input{accent-color:var(--on);margin:0;width:15px;height:15px;transform:translateY(2px)}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--on);border-radius:4px;color:var(--on);font-size:12px;font-weight:400;line-height:1.5}
+.reason{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 8px;margin:2px 10px 5px 35px;font-size:14px;line-height:1.45}
+.reason dt{color:var(--sub)}
+.reason dd{margin:0}
+@media(max-width:620px){.option{grid-template-columns:15px minmax(0,1fr)}.effect{grid-column:2;color:var(--sub);font-size:14px}}
 .term{border-bottom:1px dotted var(--on);cursor:help}
 #tip{position:absolute;z-index:2;max-width:min(340px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px}
-.why{padding-left:29px}
 .bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;background:var(--bg);padding:6px 0}
 button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 12px;cursor:pointer}
 button:hover{border-color:var(--on)}
@@ -41,23 +43,29 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
 #copy{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #message{font-size:13px;margin-left:8px}
 #message.err{color:var(--err)}
+@media(min-width:1100px){.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}.result{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 </style>
 </head>
 <body>
 <main>
   <h1 id="title"></h1>
   <p id="summary"></p>
-  <div class="bar"><strong id="left" aria-live="polite"></strong><button type="button" id="all">全部、推す答えにする</button></div>
-  <div id="questions"></div>
-  <section id="fixed"><h2>聞かずに、こう進める</h2><ul></ul><label class="note">違う所があれば書く<input id="note"></label></section>
-  <section id="later"><h2>後で決めること</h2><ul></ul></section>
-  <div class="result"><h2>このまま送れる文</h2><pre id="text"></pre><button type="button" id="copy">文をコピー</button><span id="message" aria-live="polite"></span></div>
+  <div class="cols">
+    <div>
+      <div class="bar"><strong id="left" aria-live="polite"></strong><button type="button" id="all">全部、推す答えにする</button></div>
+      <div id="questions"></div>
+      <section id="fixed"><h2>聞かずに、こう進める</h2><ul></ul><label class="note">違う所があれば書く<input id="note"></label></section>
+      <section id="later"><h2>後で決めること</h2><ul></ul></section>
+    </div>
+    <div class="result"><h2>このまま送れる文</h2><pre id="text"></pre><button type="button" id="copy">文をコピー</button><span id="message" aria-live="polite"></span></div>
+  </div>
 </main>
 <div id="tip" role="tooltip" hidden></div>
 
 <!-- 書き換えるのはここだけ。options は2つか3つで、1つ目が推す答え。send は、選んだときに送る文になる。
+     ひと目で読めるように、label は20字、effect は40字、why と weak は1文ずつを目安にする。
      「やらない」のように、選ぶとほかの問いが要らなくなる答えには "stop": true を足す。
-     fixed は聞かずに進めること。later は後で決めることで、いつまでに決めるかを添える。
+     fixed は聞かずに進めること。later は後で決めることで、いつまでに決めるかを添える。どちらも、今回の要望に関わる物だけ。
      terms は、業務の言葉や略語の意味。資料にある意味を書き、なければ「資料に意味がない」と書く -->
 <script type="application/json" id="data">
 {
@@ -72,7 +80,8 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
         { "label": "推す答え", "effect": "選ぶとどうなるか", "send": "〜にします。" },
         { "label": "もう1つの答え", "effect": "選ぶとどうなるか", "send": "〜にします。" }
       ],
-      "why": "「元の決定の言葉」（日付）のため、のように理由だけ"
+      "why": "「元の決定の言葉」（日付）のため、のように推す理由",
+      "weak": "推す答えの弱い所"
     }
   ],
   "fixed": ["聞かずに進めること"],
@@ -97,15 +106,18 @@ data.questions.forEach((q, i) => {
   const box = el('fieldset'), title = el('legend', `${i + 1}. ${q.question}`);
   if (q.who) title.append(el('span', q.who, 'who'));
   box.append(title);
+  // 理由と弱い所は推す答えの話なので、そのすぐ下に置く
+  const reason = el('dl', '', 'reason');
+  for (const [name, text] of [['理由', q.why], ['弱い所', q.weak]]) if (text) reason.append(el('dt', name), el('dd', text));
   q.options.forEach((o, j) => {
-    const row = el('label', '', 'option'), radio = el('input'), body = el('span');
+    const row = el('label', '', 'option'), radio = el('input'), label = el('span', o.label, 'label');
     Object.assign(radio, { type: 'radio', name: `q${i}` });
     radio.onchange = () => { picked[i] = j; draw(); };
-    body.append(el('b', o.label + (j ? '' : '（推す答え）')), el('span', `　${o.effect}`, 'effect'));
-    row.append(radio, body);
+    if (!j) label.append(el('span', '推す答え', 'tag'));
+    row.append(radio, label, el('span', o.effect, 'effect'));
     box.append(row);
+    if (!j) box.append(reason);
   });
-  box.append(el('p', `推す理由: ${q.why}`, 'why'));
   $('questions').append(box);
 });
 
