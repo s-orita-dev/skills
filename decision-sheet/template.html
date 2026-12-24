@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>決めること</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#1d2733;--sub:#566372;--line:#d5dbe2;--soft:#f3f6f9;--on:#0b5c55;--onbg:#e3f3f0;--err:#a32222}
+@media(prefers-color-scheme:dark){:root{--bg:#171c22;--ink:#e8edf2;--sub:#a3afbc;--line:#38424e;--soft:#202730;--on:#8fdcd0;--onbg:#173b38;--err:#ff9d94}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:16px 20px 32px}
+h1{font-size:20px;line-height:1.4;margin:0}
+h2{font-size:15px;margin:0 0 2px}
+p,ul,fieldset{margin:0}
+fieldset{border:0;border-top:1px solid var(--line);padding:9px 0 10px;min-width:0}
+fieldset:disabled{opacity:.45}
+legend{float:left;width:100%;padding:0;font-weight:700}
+.who,.why,.effect,.note{color:var(--sub);font-size:13px;font-weight:400}
+.who{margin-left:8px}
+.option{display:flex;gap:8px;align-items:baseline;padding:2px 6px;border-radius:4px;cursor:pointer}
+.option:first-of-type{clear:both}
+.option:hover{background:var(--soft)}
+.option:has(:checked){background:var(--onbg)}
+.option input{accent-color:var(--on);margin:0;flex:none;width:15px;height:15px;transform:translateY(2px)}
+.option b{font-weight:400}
+.option:has(:checked) b{font-weight:700}
+.term{border-bottom:1px dotted var(--on);cursor:help}
+#tip{position:absolute;z-index:2;max-width:min(340px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px}
+.why{padding-left:29px}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;background:var(--bg);padding:6px 0}
+button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 12px;cursor:pointer}
+button:hover{border-color:var(--on)}
+:focus-visible{outline:3px solid var(--on);outline-offset:1px}
+section{border-top:1px solid var(--line);padding:9px 0 10px}
+ul{padding-left:1.3em}
+.note{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px}
+.note input{flex:1;min-width:180px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.result{background:var(--soft);border-radius:6px;padding:10px 14px}
+pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+#copy{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#message{font-size:13px;margin-left:8px}
+#message.err{color:var(--err)}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title"></h1>
+  <p id="summary"></p>
+  <div class="bar"><strong id="left" aria-live="polite"></strong><button type="button" id="all">全部、推す答えにする</button></div>
+  <div id="questions"></div>
+  <section id="fixed"><h2>聞かずに、こう進める</h2><ul></ul><label class="note">違う所があれば書く<input id="note"></label></section>
+  <section id="later"><h2>後で決めること</h2><ul></ul></section>
+  <div class="result"><h2>このまま送れる文</h2><pre id="text"></pre><button type="button" id="copy">文をコピー</button><span id="message" aria-live="polite"></span></div>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+
+<!-- 書き換えるのはここだけ。options は2つか3つで、1つ目が推す答え。send は、選んだときに送る文になる。
+     「やらない」のように、選ぶとほかの問いが要らなくなる答えには "stop": true を足す。
+     fixed は聞かずに進めること。later は後で決めることで、いつまでに決めるかを添える。
+     terms は、業務の言葉や略語の意味。資料にある意味を書き、なければ「資料に意味がない」と書く -->
+<script type="application/json" id="data">
+{
+  "title": "〜で決めること",
+  "sendTitle": "〜は、次の形で進めます。",
+  "summary": "結論を1〜2文。取り入れられるか、何が引っかかるか",
+  "questions": [
+    {
+      "who": "だれが決めるか",
+      "question": "〜する？",
+      "options": [
+        { "label": "推す答え", "effect": "選ぶとどうなるか", "send": "〜にします。" },
+        { "label": "もう1つの答え", "effect": "選ぶとどうなるか", "send": "〜にします。" }
+      ],
+      "why": "「元の決定の言葉」（日付）のため、のように理由だけ"
+    }
+  ],
+  "fixed": ["聞かずに進めること"],
+  "later": [],
+  "terms": { "業務の言葉": "その意味（日付）" }
+}
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => Object.assign(document.createElement(tag), { textContent: text ?? '', className: cls ?? '' });
+const data = JSON.parse($('data').textContent);
+const picked = data.questions.map(() => -1);
+
+document.title = $('title').textContent = data.title;
+$('summary').textContent = data.summary;
+for (const id of ['fixed', 'later']) {
+  for (const item of data[id] ?? []) $(id).querySelector('ul').append(el('li', item));
+  if (!data[id]?.length) $(id).hidden = true;
+}
+
+data.questions.forEach((q, i) => {
+  const box = el('fieldset'), title = el('legend', `${i + 1}. ${q.question}`);
+  if (q.who) title.append(el('span', q.who, 'who'));
+  box.append(title);
+  q.options.forEach((o, j) => {
+    const row = el('label', '', 'option'), radio = el('input'), body = el('span');
+    Object.assign(radio, { type: 'radio', name: `q${i}` });
+    radio.onchange = () => { picked[i] = j; draw(); };
+    body.append(el('b', o.label + (j ? '' : '（推す答え）')), el('span', `　${o.effect}`, 'effect'));
+    row.append(radio, body);
+    box.append(row);
+  });
+  box.append(el('p', `推す理由: ${q.why}`, 'why'));
+  $('questions').append(box);
+});
+
+// 言葉の意味: 問いや欄ごとに、最初の1か所だけに点線を付ける。全部に付けると読みにくいため
+const terms = Object.entries(data.terms ?? {}).sort((a, b) => b[0].length - a[0].length);
+for (const box of document.querySelectorAll('#summary, fieldset, section')) {
+  for (const [word, meaning] of terms) {
+    const texts = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      const node = texts.currentNode, at = node.data.indexOf(word);
+      if (at < 0 || node.parentElement.closest('.term')) continue;
+      const term = el('span', word, 'term'), rest = node.splitText(at);
+      Object.assign(term, { tabIndex: 0, role: 'button' });
+      term.setAttribute('aria-label', `${word}（意味: ${meaning}）`);
+      term.onmouseenter = term.onfocus = () => showTip(term, meaning);
+      term.onmouseleave = term.onblur = () => { if (document.activeElement !== term) $('tip').hidden = true; };
+      // 選択肢の中の言葉を押しても、その答えが選ばれないようにする
+      term.onclick = e => { e.preventDefault(); term.focus(); showTip(term, meaning); };
+      term.onkeydown = e => { if (e.key === 'Escape') term.blur(); };
+      rest.data = rest.data.slice(word.length);
+      rest.before(term);
+      break;
+    }
+  }
+}
+
+function showTip(term, meaning) {
+  const tip = $('tip'), at = term.getBoundingClientRect();
+  tip.textContent = meaning;
+  tip.hidden = false;
+  tip.style.left = 0; // 前の位置が残っていると、幅が狭く測られる
+  const right = document.documentElement.clientWidth - tip.offsetWidth - 12;
+  const below = at.bottom + tip.offsetHeight + 6 <= innerHeight;
+  tip.style.left = `${Math.max(12, Math.min(at.left, right)) + scrollX}px`;
+  tip.style.top = `${(below ? at.bottom + 4 : at.top - tip.offsetHeight - 4) + scrollY}px`;
+}
+
+const message = (text, err) => { $('message').textContent = text; $('message').className = err ? 'err' : ''; };
+
+// 「やらない」のような答えを選んだら、ほかの問いは要らない。その問いの番号を返す（なければ -1）
+const stopped = () => data.questions.findIndex((q, i) => q.options[picked[i]]?.stop);
+const waiting = () => stopped() >= 0 ? [] : picked.flatMap((p, i) => p < 0 ? [i + 1] : []);
+
+function draw() {
+  const stop = stopped(), left = waiting().length, note = $('note').value.trim();
+  document.querySelectorAll('fieldset').forEach((f, i) => {
+    f.disabled = stop >= 0 && i !== stop;
+    f.querySelectorAll('[type=radio]').forEach((r, j) => { r.checked = picked[i] === j; });
+  });
+  $('left').textContent = stop >= 0 ? '決まりました（ほかの問いは要りません）' : left ? `あと${left}つ` : '全部決まりました';
+  const lines = data.questions.flatMap((q, i) => picked[i] < 0 || (stop >= 0 && i !== stop) ? [] : [`・${q.options[picked[i]].send}`]);
+  if (lines.length && stop < 0 && data.fixed?.length) lines.push('', '次のことは、前の決定などから、こう進めます。', ...data.fixed.map(f => `・${f}`));
+  if (note) lines.push('', `補足: ${note}`);
+  $('text').textContent = lines.length ? [data.sendTitle, ...lines].join('\n') : '選ぶと、ここに文ができます。';
+  message('');
+}
+
+$('all').onclick = () => { picked.fill(0); draw(); };
+$('note').oninput = draw;
+$('copy').onclick = async () => {
+  const rest = waiting();
+  if (rest.length) return message(`まだ選んでいない問い: ${rest.join('、')}`, true);
+  try { await navigator.clipboard.writeText($('text').textContent); message('コピーしました'); }
+  catch { getSelection().selectAllChildren($('text')); message('自動でコピーできませんでした。選ばれている文を、Ctrl+C でコピーしてください', true); }
+};
+draw();
+</script>
+</body>
+</html>
