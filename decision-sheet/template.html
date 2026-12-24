@@ -15,7 +15,8 @@ h2{font-size:15px;margin:0 0 2px}
 p,ul,fieldset{margin:0}
 fieldset{border:0;padding:0 0 8px;min-width:0}
 fieldset:disabled{opacity:.45}
-legend{width:100%;padding:3px 10px;margin-bottom:2px;background:var(--soft);border-radius:4px;font-size:16px;font-weight:700}
+/* 塗るのは選んだ行だけ。見出しや推す答えまで塗ると、どれを選んだのか分かりにくい */
+legend{width:100%;padding:4px 0 1px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
 .who,.note{color:var(--sub);font-size:13px;font-weight:400}
 .who{margin-left:10px}
 .option{display:grid;grid-template-columns:15px minmax(0,2fr) minmax(0,3fr);gap:0 10px;align-items:baseline;padding:2px 10px;border-radius:4px;cursor:pointer}
@@ -23,7 +24,7 @@ legend{width:100%;padding:3px 10px;margin-bottom:2px;background:var(--soft);bord
 .option:has(:checked){background:var(--onbg)}
 .option:has(:checked) .label{font-weight:700}
 .option input{accent-color:var(--on);margin:0;width:15px;height:15px;transform:translateY(2px)}
-.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--on);border-radius:4px;color:var(--on);font-size:12px;font-weight:400;line-height:1.5}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--sub);border-radius:4px;color:var(--sub);font-size:12px;font-weight:400;line-height:1.5}
 .reason{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 8px;margin:2px 10px 5px 35px;font-size:14px;line-height:1.45}
 .reason dt{color:var(--sub)}
 .reason dd{margin:0}
