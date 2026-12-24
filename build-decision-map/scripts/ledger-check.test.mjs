@@ -168,8 +168,7 @@ test('1つの操作で起きることが散らばっていれば、まとめを�
   assert.match(run('check', d).out, /「更新」\tD1、D2、D3/);
   write([op('単価が変わる'), op('割引が外れる'), ['', '仮', '「更新」をすると、次のことが一度に起きる。単価と割引が変わる']]); writeFileSync(L, readFileSync(L, 'utf8').replace(/(\| D3 .*?)\s*\|\s*$/m, '$1。あわせて見る: D1 |') + '\n## 未確認\n| 内容 | 誰に聞くか | 答えで変わること |\n|---|---|---|\n| 戻るか | 開発 | D1 |\n');
   const r = run('check', d).out; assert.doesNotMatch(r, /「更新」\t/); assert.match(r, /D3 のまとめにつながっていない「更新」の決定: D2/); assert.match(r, /D3 は操作のまとめなので/);
-  const blind = join(d, '文なし.md'), phone = join(d, '電話.md'); run('blind', d, blind); assert.match(readFileSync(blind, 'utf8'), /「更新」をすると、何が一度に起きるか/);
-  run('phone', d, phone); const p = readFileSync(phone, 'utf8'); assert.match(p, /### D1[^\n]*\n答える前に、あわせて見るもの:\n  - D3:/); assert.match(p, /まだ確かめていないこと: 戻るか/); assert.doesNotMatch(p, /fare\.js/); // 片方に書けば、両側に出る
+  const blind = join(d, '文なし.md'); run('blind', d, blind); assert.match(readFileSync(blind, 'utf8'), /「更新」をすると、何が一度に起きるか/);
 });
 test('要確認は、何を確かめるかがなければ失敗し、軽いものや多すぎるときは知らせる', t => {
   const { d, write } = book(t), L = join(d, '要件台帳.md'); write([['高', '仮（要確認）', 'a'], ['', '仮（要確認）', 'b']]);
@@ -183,6 +182,7 @@ test('軽いずれでは関門を止めず、一覧に残す。裁定で軽く�
   const b = save('逆引き1', row('D1', '不正確')); assert.equal(review(a, b).code, 1); // 1人でも重いと言えば止まる
   const c = review(a, b, save('裁定', row('D1', '軽いずれ'))); assert.equal(c.code, 1); assert.match(c.out, /裁定で「軽いずれ」にはできない/);
   assert.match(review(save('突き合わせ1', row('D1', '軽いずれ', 'src/a/fare.js:2'))).out, /証拠が足りない「正しい」: 1件 D1/);
+});
 test('分けて「変更済み」にした決定の、前の判定では止まらない。行を消したら止まる', t => {
   const { d, write, row, save, review } = book(t); write([['高', '仮', 'a'], ['', '仮', 'b']]); const a = save('突き合わせ1', row('D1', '不正確'), row('D2', '正しい'));
   write([['高', '変更済み（D3へ）', 'a'], ['', '仮', 'b']]); assert.equal(review(a).code, 0);
@@ -190,7 +190,6 @@ test('分けて「変更済み」にした決定の、前の判定では止ま�
 });
 test('業務の名前を書き忘れると、記録しない', t => {
   const d = project(t), r = run('plan', d, 'src/a/fare.js:1-2', 'src/b/bill.js'); assert.equal(r.code, 1); assert.match(r.out, /最初に業務の名前/); assert.doesNotMatch(run('check', d).out, /業務「/);
-});
 });
 test('3回直しても通らない決定は、分けるように知らせる。通れば知らせない', t => {
   const { write, row, save, review } = book(t), fs = [];

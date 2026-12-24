@@ -1,5 +1,5 @@
 // 読んだ範囲と、台帳の出どころを機械的に確かめる。コードは読むだけで、変更も実行もしない。
-// 使い方: node ledger-check.mjs <survey|find|plan|mark|part|skip|check|gaps|seen|show|blind|phone|review|update> <コードのフォルダ> [業務か理由] [ファイル...] [--ledger 台帳のパス]
+// 使い方: node ledger-check.mjs <survey|find|plan|mark|part|skip|check|gaps|seen|show|blind|review|update> <コードのフォルダ> [業務か理由] [ファイル...] [--ledger 台帳のパス]
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -183,8 +183,8 @@ function showGroups(files, lines, max = 40) {
 const args = process.argv.slice(2), at = args.indexOf('--ledger');
 const given = at >= 0 ? args.splice(at, 2)[1] : null;
 const [cmd, rootArg, ...rest] = args;
-if (!['survey', 'find', 'plan', 'mark', 'part', 'skip', 'check', 'gaps', 'seen', 'show', 'blind', 'phone', 'review', 'update'].includes(cmd) || !rootArg || !existsSync(rootArg)) {
-  console.error('使い方: node ledger-check.mjs <survey|find|plan|mark|part|skip|check|gaps|seen|show|blind|phone|review|update> <コードのフォルダ> [業務か理由] [ファイル...] [--ledger 台帳のパス]');
+if (!['survey', 'find', 'plan', 'mark', 'part', 'skip', 'check', 'gaps', 'seen', 'show', 'blind', 'review', 'update'].includes(cmd) || !rootArg || !existsSync(rootArg)) {
+  console.error('使い方: node ledger-check.mjs <survey|find|plan|mark|part|skip|check|gaps|seen|show|blind|review|update> <コードのフォルダ> [業務か理由] [ファイル...] [--ledger 台帳のパス]');
   process.exit(2);
 }
 const root = resolve(rootArg), ledgerPath = resolve(given ?? join(root, '要件台帳.md'));
@@ -330,13 +330,6 @@ if (cmd === 'survey') {
   const words = texts(ledger), ask = id => { const op = hubOf(words.get(id).text); return op ? `「${op}」をすると、何が一度に起きるか。起きることをすべて書き出す` : '（隠してある）'; };
   const rows = table(ledger).filter(d => !d.old); writeFileSync(out, ['# 文を抜いた台帳', '', '## 決定', '| 番号 | 業務 | 決定 | 重要度 | 状態 | 理由・出どころ |', '|---|---|---|---|---|---|', ...rows.map(d => `| ${d.id} | ${d.area} | ${ask(d.id)} | ${d.heavy ? '高' : ''} | 仮 | ${(places.get(d.id) ?? []).join('、')} |`), ''].join('\n'));
   console.log(`${rows.length}件の文を抜いて、${rest[0]} に書きました`);
-} else if (cmd === 'phone') {
-  // 地図と同じように、決定ごとに一緒に見る相手を両側から出す。コードの場所は載せない。電話役に渡す
-  const out = rest[0] && resolve(rest[0]); if (!out || out === ledgerPath) { console.error('書き出すファイルを、台帳とは別の名前で指定してください'); process.exit(1); }
-  const words = texts(ledger), live = table(ledger).filter(d => !d.old), waits = ledger.split(/\r?\n(?=##\s)/).filter(s => /^##\s*未確認/.test(s)).join('\n').split(/\r?\n/).filter(l => l.startsWith('|')), show = id => `  - ${id}: ${words.get(id)?.text ?? '（台帳にない）'}`;
-  const rows = live.flatMap(d => { const w = words.get(d.id), pre = [...new Set(w.pre.match(/D\d+/g) ?? [])]; return [`### ${d.id}（${d.area}）${w.text}`, ...(d.unsure ? ['まだ言い切れない。担当の人に確かめるまで、案内には使わない。'] : []), ...(w.see.size ? ['答える前に、あわせて見るもの:', ...[...w.see].map(show)] : []), ...(pre.length ? ['前提にしていること:', ...pre.map(show)] : []), ...waits.filter(l => new RegExp(`${d.id}(?!\\d)`).test(l)).map(l => `まだ確かめていないこと: ${l.split(/(?<!\\)\|/)[1].trim()}`), '']; });
-  const part = n => ledger.split(/\r?\n(?=##\s)/).filter(s => s.startsWith(`## ${n}`)).join('\n').replace(/[^\s|、。（）()]+\.[A-Za-z0-9]+:\d+(?:-\d+)?/g, '');
-  writeFileSync(out, ['# 電話で使う台帳', '', part('用語'), '', '## 仕様', '', ...rows, part('未確認'), ''].join('\n')); console.log(`${live.length}件を、${rest[0]} に書きました`);
 } else if (cmd === 'review') {
   // 別々の担当の判定を並べ、割れた所、証拠のない「正しい」、残っていそうな数を出す
   if (!rest.length) { console.error('判定を書いたファイルを指定してください'); process.exit(1); }
