@@ -8,43 +8,54 @@
 :root{color-scheme:light dark;--bg:#fff;--ink:#1d2733;--sub:#566372;--line:#d5dbe2;--soft:#f3f6f9;--on:#0b5c55;--onbg:#e3f3f0;--err:#a32222}
 @media(prefers-color-scheme:dark){:root{--bg:#171c22;--ink:#e8edf2;--sub:#a3afbc;--line:#38424e;--soft:#202730;--on:#8fdcd0;--onbg:#173b38;--err:#ff9d94}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif}
-main{max-width:1360px;margin:auto;padding:16px 20px 32px}
-h1{font-size:20px;line-height:1.4;margin:0}
-h2{font-size:15px;margin:0 0 2px}
-p,ul,fieldset{margin:0}
-fieldset{border:0;padding:0 0 8px;min-width:0}
+html{scroll-padding:56px 0 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif;overflow-wrap:anywhere}
+main{max-width:1360px;margin:auto;padding:24px 20px 40px}
+h1{font-size:22px;line-height:1.4;margin:0 0 4px}
+h2{font-size:16px;margin:0 0 6px}
+p,ul,dl,dd,fieldset{margin:0}
+fieldset{border:0;padding:0 0 48px;min-width:0}
 fieldset:disabled{opacity:.45}
-/* 塗るのは選んだ行だけ。見出しや推す答えまで塗ると、どれを選んだのか分かりにくい */
-legend{width:100%;padding:4px 0 1px;border-top:1px solid var(--line);font-size:16px;font-weight:700}
-.who,.note{color:var(--sub);font-size:13px;font-weight:400}
+legend{width:100%;padding:16px 0 12px;border-top:2px solid var(--sub);font-size:18px;line-height:1.45;font-weight:700}
+.who,.note,.about{color:var(--sub);font-size:13px;font-weight:400}
 .who{margin-left:10px}
-.option{display:grid;grid-template-columns:15px minmax(0,2fr) minmax(0,3fr);gap:0 10px;align-items:baseline;padding:2px 10px;border-radius:4px;cursor:pointer}
-.option:hover{background:var(--soft)}
-.option:has(:checked){background:var(--onbg)}
-.option:has(:checked) .label{font-weight:700}
-.option input{accent-color:var(--on);margin:0;width:15px;height:15px;transform:translateY(2px)}
-.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--sub);border-radius:4px;color:var(--sub);font-size:12px;font-weight:400;line-height:1.5}
-.reason{display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:0 8px;margin:2px 10px 5px 35px;font-size:14px;line-height:1.45}
+.options{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:12px}
+/* 塗るのは選んだ答えだけ。見出しや推す答えまで塗ると、どれを選んだのか分かりにくい */
+.option,.other{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.option{display:grid;grid-template-columns:16px minmax(0,1fr);gap:4px 10px;align-content:start;cursor:pointer}
+.option:hover{border-color:var(--on)}
+.option .label{font-size:16px;line-height:1.5;font-weight:700}
+.effect{grid-column:2}
+.other{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px;padding-block:6px;border-color:transparent}
+.other label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.option:has(:checked),.other:has(:checked){background:var(--onbg);border-color:var(--on)}
+.option:has([type=radio]:focus-visible),.other:has([type=radio]:focus-visible){outline:3px solid var(--on);outline-offset:2px}
+[type=radio]{accent-color:var(--on);flex:none;width:16px;height:16px;margin:0}
+.option [type=radio]{margin-top:4px}
+[type=radio]:focus-visible{outline:0}
+.note input,textarea{flex:1 1 200px;min-width:0;font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--sub);border-radius:6px;padding:5px 10px}
+textarea{resize:vertical;field-sizing:content}
+::placeholder{color:var(--sub);opacity:1}
+.tag{display:inline-block;margin-left:8px;padding:0 6px;border:1px solid var(--sub);border-radius:4px;color:var(--sub);font-size:13px;font-weight:400;line-height:1.5}
+.about{margin:14px 14px 2px}
+.reason{display:grid;grid-template-columns:4em minmax(0,1fr);gap:4px 12px;margin:0 14px}
 .reason dt{color:var(--sub)}
-.reason dd{margin:0}
-@media(max-width:620px){.option{grid-template-columns:15px minmax(0,1fr)}.effect{grid-column:2;color:var(--sub);font-size:14px}}
 .term{border-bottom:1px dotted var(--on);cursor:help}
 #tip{position:absolute;z-index:2;max-width:min(340px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:6px;padding:6px 10px;font-size:13px}
-.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;background:var(--bg);padding:6px 0}
+.bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;background:var(--bg);padding:10px 0}
 button{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 12px;cursor:pointer}
 button:hover{border-color:var(--on)}
 :focus-visible{outline:3px solid var(--on);outline-offset:1px}
-section{border-top:1px solid var(--line);padding:9px 0 10px}
+section{border-top:2px solid var(--sub);padding:16px 0 24px}
 ul{padding-left:1.3em}
-.note{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:4px}
-.note input{flex:1;min-width:180px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
-.result{background:var(--soft);border-radius:6px;padding:10px 14px}
-pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.note{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:10px}
+.result{background:var(--soft);border-radius:8px;padding:14px 16px}
+pre{font:inherit;white-space:pre-wrap;margin:0 0 12px}
 #copy{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 #message{font-size:13px;margin-left:8px}
 #message.err{color:var(--err)}
-@media(min-width:1100px){.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:28px;align-items:start}.result{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+@media(max-width:700px){.options{grid-auto-flow:row}}
+@media(min-width:1100px){.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}.result{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
 </style>
 </head>
 <body>
@@ -53,10 +64,9 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
   <p id="summary"></p>
   <div class="cols">
     <div>
-      <div class="bar"><strong id="left" aria-live="polite"></strong><button type="button" id="all">全部、推す答えにする</button></div>
+      <div class="bar"><strong id="left" aria-live="polite"></strong><button type="button" id="all">残りを、推す答えにする</button></div>
       <div id="questions"></div>
       <section id="fixed"><h2>聞かずに、こう進める</h2><ul></ul><label class="note">違う所があれば書く<input id="note"></label></section>
-      <section id="later"><h2>後で決めること</h2><ul></ul></section>
     </div>
     <div class="result"><h2>このまま送れる文</h2><pre id="text"></pre><button type="button" id="copy">文をコピー</button><span id="message" aria-live="polite"></span></div>
   </div>
@@ -66,7 +76,8 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
 <!-- 書き換えるのはここだけ。options は2つか3つで、1つ目が推す答え。send は、選んだときに送る文になる。
      ひと目で読めるように、label は20字、effect は40字、why と weak は1文ずつを目安にする。
      「やらない」のように、選ぶとほかの問いが要らなくなる答えには "stop": true を足す。
-     fixed は聞かずに進めること。later は後で決めることで、いつまでに決めるかを添える。どちらも、今回の要望に関わる物だけ。
+     どの問いにも、自由に書ける「どれも違う」が最後に付くので、options には書かない。
+     fixed は聞かずに進めること。今回の要望に関わる物だけ。
      terms は、業務の言葉や略語の意味。資料にある意味を書き、なければ「資料に意味がない」と書く -->
 <script type="application/json" id="data">
 {
@@ -86,7 +97,6 @@ pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
     }
   ],
   "fixed": ["聞かずに進めること"],
-  "later": [],
   "terms": { "業務の言葉": "その意味（日付）" }
 }
 </script>
@@ -98,27 +108,34 @@ const picked = data.questions.map(() => -1);
 
 document.title = $('title').textContent = data.title;
 $('summary').textContent = data.summary;
-for (const id of ['fixed', 'later']) {
-  for (const item of data[id] ?? []) $(id).querySelector('ul').append(el('li', item));
-  if (!data[id]?.length) $(id).hidden = true;
-}
+for (const item of data.fixed ?? []) $('fixed').querySelector('ul').append(el('li', item));
+$('fixed').hidden = !data.fixed?.length;
 
 data.questions.forEach((q, i) => {
   const box = el('fieldset'), title = el('legend', `${i + 1}. ${q.question}`);
   if (q.who) title.append(el('span', q.who, 'who'));
-  box.append(title);
-  // 理由と弱い所は推す答えの話なので、そのすぐ下に置く
-  const reason = el('dl', '', 'reason');
-  for (const [name, text] of [['理由', q.why], ['弱い所', q.weak]]) if (text) reason.append(el('dt', name), el('dd', text));
+  const pick = j => { picked[i] = j; draw(); };
+  const radio = onchange => Object.assign(el('input'), { type: 'radio', name: `q${i}`, onchange });
+
+  const options = el('div', '', 'options');
   q.options.forEach((o, j) => {
-    const row = el('label', '', 'option'), radio = el('input'), label = el('span', o.label, 'label');
-    Object.assign(radio, { type: 'radio', name: `q${i}` });
-    radio.onchange = () => { picked[i] = j; draw(); };
+    const row = el('label', '', 'option'), label = el('span', o.label, 'label');
     if (!j) label.append(el('span', '推す答え', 'tag'));
-    row.append(radio, label, el('span', o.effect, 'effect'));
-    box.append(row);
-    if (!j) box.append(reason);
+    row.append(radio(() => pick(j)), label, el('span', o.effect, 'effect'));
+    options.append(row);
   });
+
+  const other = el('div', '', 'other'), label = el('label'), free = el('textarea');
+  Object.assign(free, { id: `other${i}`, rows: 1, placeholder: '前提が違う、ほかの案がある、など' });
+  free.setAttribute('aria-label', `${i + 1}の問いへの、自由な答え`);
+  free.oninput = () => pick(free.value.trim() ? q.options.length : picked[i]);
+  label.append(radio(() => { pick(q.options.length); free.focus(); }), 'どれも違う');
+  other.append(label, free);
+  box.append(title, options, other);
+
+  const reason = el('dl', '', 'reason');
+  for (const [name, text] of [['推す理由', q.why], ['弱い所', q.weak]]) if (text) reason.append(el('dt', name), el('dd', text));
+  if (reason.children.length) box.append(el('p', `推す答え「${q.options[0].label}」について`, 'about'), reason);
   $('questions').append(box);
 });
 
@@ -160,7 +177,15 @@ const message = (text, err) => { $('message').textContent = text; $('message').c
 
 // 「やらない」のような答えを選んだら、ほかの問いは要らない。その問いの番号を返す（なければ -1）
 const stopped = () => data.questions.findIndex((q, i) => q.options[picked[i]]?.stop);
-const waiting = () => stopped() >= 0 ? [] : picked.flatMap((p, i) => p < 0 ? [i + 1] : []);
+const waiting = () => stopped() >= 0 ? [] : data.questions.flatMap((q, i) => answer(i) ? [] : [i + 1]);
+
+// 送る文に入る答え。まだ答えていなければ空
+function answer(i) {
+  const { question, options } = data.questions[i];
+  if (picked[i] < options.length) return options[picked[i]]?.send ?? '';
+  const text = $(`other${i}`).value.trim();
+  return text && `「${question}」について: ${text.replace(/\n/g, '\n　')}`;
+}
 
 function draw() {
   const stop = stopped(), left = waiting().length, note = $('note').value.trim();
@@ -169,18 +194,18 @@ function draw() {
     f.querySelectorAll('[type=radio]').forEach((r, j) => { r.checked = picked[i] === j; });
   });
   $('left').textContent = stop >= 0 ? '決まりました（ほかの問いは要りません）' : left ? `あと${left}つ` : '全部決まりました';
-  const lines = data.questions.flatMap((q, i) => picked[i] < 0 || (stop >= 0 && i !== stop) ? [] : [`・${q.options[picked[i]].send}`]);
+  const lines = data.questions.flatMap((q, i) => !answer(i) || (stop >= 0 && i !== stop) ? [] : [`・${answer(i)}`]);
   if (lines.length && stop < 0 && data.fixed?.length) lines.push('', '次のことは、前の決定などから、こう進めます。', ...data.fixed.map(f => `・${f}`));
   if (note) lines.push('', `補足: ${note}`);
-  $('text').textContent = lines.length ? [data.sendTitle, ...lines].join('\n') : '選ぶと、ここに文ができます。';
+  $('text').textContent = lines.length ? [data.sendTitle, ...lines].join('\n') : '答えると、ここに文ができます。';
   message('');
 }
 
-$('all').onclick = () => { picked.fill(0); draw(); };
+$('all').onclick = () => { for (const n of waiting()) picked[n - 1] = 0; draw(); };
 $('note').oninput = draw;
 $('copy').onclick = async () => {
   const rest = waiting();
-  if (rest.length) return message(`まだ選んでいない問い: ${rest.join('、')}`, true);
+  if (rest.length) return message(`まだ答えていない問い: ${rest.join('、')}`, true);
   try { await navigator.clipboard.writeText($('text').textContent); message('コピーしました'); }
   catch { getSelection().selectAllChildren($('text')); message('自動でコピーできませんでした。選ばれている文を、Ctrl+C でコピーしてください', true); }
 };
